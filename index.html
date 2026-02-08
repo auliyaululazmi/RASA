@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#A8B5A0">
+    <meta name="description" content="RASA - Aplikasi untuk mengenali kondisi emosional dan mengatur aktivitas harian">
+    <title>RASA - Self Awareness App</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Link to manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <style>
+        :root {
+            --sage-green: #A8B5A0;
+            --sage-dark: #8A9A82;
+            --beige: #E8DFD0;
+            --cream: #F5F1E8;
+            --text-primary: #3A4038;
+            --text-secondary: #6B7268;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--cream);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        
+        .app-header {
+            background: linear-gradient(135deg, var(--sage-green), var(--sage-dark));
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .app-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .app-header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .container-app {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+        
+        .card-custom {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: none;
+        }
+        
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+        
+        .microcopy {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-top: 0.5rem;
+        }
+        
+        /* Mood Selection */
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .mood-btn {
+            background: var(--beige);
+            border: 3px solid transparent;
+            border-radius: 12px;
+            padding: 1rem 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 2rem;
+            text-align: center;
+        }
+        
+        .mood-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .mood-btn.active {
+            border-color: var(--sage-green);
+            background: white;
+            box-shadow: 0 4px 12px rgba(168, 181, 160, 0.3);
+        }
+        
+        .mood-label {
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Energy Slider */
+        .energy-container {
+            margin: 1.5rem 0;
+        }
+        
+        .energy-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .energy-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .energy-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: var(--beige);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .energy-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--sage-green);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .energy-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--sage-green);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .energy-display {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--sage-dark);
+            margin-top: 1rem;
+        }
+        
+        /* Notes */
+        .notes-input {
+            width: 100%;
+            border: 2px solid var(--beige);
+            border-radius: 12px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.3s;
+        }
+        
+        .notes-input:focus {
+            outline: none;
+            border-color: var(--sage-green);
+        }
+        
+        /* Buttons */
+        .btn-primary-custom {
+            background: var(--sage-green);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(168, 181, 160, 0.3);
+        }
+        
+        .btn-primary-custom:hover {
+            background: var(--sage-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(168, 181, 160, 0.4);
+        }
+        
+        .btn-secondary-custom {
+            background: var(--beige);
+            color: var(--text-primary);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary-custom:hover {
+            background: #d9cfc0;
+        }
+        
+        /* Recommendations */
+        .recommendation-card {
+            background: linear-gradient(135deg, #f8f9fa, var(--cream));
+            border-left: 4px solid var(--sage-green);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+        }
+        
+        .recommendation-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        
+        .recommendation-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+        
+        /* Tasks */
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .task-item {
+            background: var(--cream);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .task-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--sage-green);
+            border-radius: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        
+        .task-checkbox.checked {
+            background: var(--sage-green);
+            position: relative;
+        }
+        
+        .task-checkbox.checked::after {
+            content: "✓";
+            color: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 16px;
+        }
+        
+        .task-content {
+            flex: 1;
+        }
+        
+        .task-text {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .task-text.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        
+        .task-energy {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            background: var(--beige);
+            color: var(--text-secondary);
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .task-action-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.25rem;
+            transition: color 0.3s;
+        }
+        
+        .task-action-btn:hover {
+            color: var(--sage-dark);
+        }
+        
+        .task-input-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .task-input {
+            flex: 1;
+            border: 2px solid var(--beige);
+            border-radius: 12px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+        }
+        
+        .task-input:focus {
+            outline: none;
+            border-color: var(--sage-green);
+        }
+        
+        .energy-select {
+            border: 2px solid var(--beige);
+            border-radius: 12px;
+            padding: 0.75rem;
+            font-size: 0.9rem;
+            background: white;
+            cursor: pointer;
+        }
+        
+        /* Chart */
+        .chart-container {
+            margin: 1.5rem 0;
+            height: 200px;
+            position: relative;
+        }
+        
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 180px;
+            border-bottom: 2px solid var(--beige);
+            padding: 0 0.5rem;
+        }
+        
+        .chart-bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            max-width: 60px;
+        }
+        
+        .chart-bars-pair {
+            display: flex;
+            gap: 4px;
+            align-items: flex-end;
+            height: 100%;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .chart-bar {
+            width: 20px;
+            background: var(--sage-green);
+            border-radius: 4px 4px 0 0;
+            transition: all 0.3s ease;
+        }
+        
+        .chart-bar.energy {
+            background: var(--beige);
+        }
+        
+        .chart-label {
+            font-size: 0.7rem;
+            margin-top: 0.5rem;
+            color: var(--text-secondary);
+        }
+        
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        
+        /* Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.75rem 0;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 0.5rem 1rem;
+        }
+        
+        .nav-item.active {
+            color: var(--sage-green);
+        }
+        
+        .nav-item:hover {
+            color: var(--sage-dark);
+        }
+        
+        .nav-icon {
+            font-size: 1.5rem;
+        }
+        
+        .nav-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        /* Views */
+        .view {
+            display: none;
+        }
+        
+        .view.active {
+            display: block;
+        }
+        
+        /* Insights */
+        .insight-card {
+            background: linear-gradient(135deg, var(--sage-green), var(--sage-dark));
+            color: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .insight-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .insight-card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            opacity: 0.95;
+            margin: 0;
+        }
+        
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .empty-state p {
+            font-size: 0.95rem;
+        }
+        
+        /* Install Prompt */
+        .install-prompt {
+            background: var(--sage-green);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .install-prompt.show {
+            display: block;
+        }
+        
+        .install-prompt p {
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+        
+        .install-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .install-buttons button {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .install-btn {
+            background: white;
+            color: var(--sage-green);
+        }
+        
+        .dismiss-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        /* Responsive */
+        @media (max-width: 576px) {
+            .mood-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 0.5rem;
+            }
+            
+            .mood-btn {
+                padding: 0.75rem 0.25rem;
+                font-size: 1.5rem;
+            }
+            
+            .mood-label {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- App Header -->
+    <div class="app-header">
+        <h1>RASA</h1>
+        <p>Kenali dirimu, atur hari dengan realistis</p>
+    </div>
+    
+    <!-- Install Prompt -->
+    <div class="container-app">
+        <div class="install-prompt" id="installPrompt">
+            <p>Install RASA di perangkatmu untuk akses lebih mudah!</p>
+            <div class="install-buttons">
+                <button class="install-btn" id="installBtn">Install</button>
+                <button class="dismiss-btn" id="dismissBtn">Nanti Saja</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View: Check-in -->
+    <div id="checkinView" class="view active">
+        <div class="container-app">
+            <div class="card-custom">
+                <h2 class="section-title">Gimana rasamu hari ini?</h2>
+                <div class="mood-grid">
+                    <div class="mood-btn" data-mood="5">
+                        <div>😊</div>
+                        <div class="mood-label">Senang</div>
+                    </div>
+                    <div class="mood-btn" data-mood="4">
+                        <div>🙂</div>
+                        <div class="mood-label">Baik</div>
+                    </div>
+                    <div class="mood-btn" data-mood="3">
+                        <div>😐</div>
+                        <div class="mood-label">Biasa</div>
+                    </div>
+                    <div class="mood-btn" data-mood="2">
+                        <div>😔</div>
+                        <div class="mood-label">Lelah</div>
+                    </div>
+                    <div class="mood-btn" data-mood="1">
+                        <div>😞</div>
+                        <div class="mood-label">Buruk</div>
+                    </div>
+                </div>
+                
+                <h3 class="section-title mt-4">Seberapa besar energimu?</h3>
+                <div class="energy-container">
+                    <div class="energy-labels">
+                        <span class="energy-label">Rendah</span>
+                        <span class="energy-label">Sedang</span>
+                        <span class="energy-label">Tinggi</span>
+                    </div>
+                    <input type="range" min="1" max="3" value="2" class="energy-slider" id="energySlider">
+                    <div class="energy-display" id="energyDisplay">Sedang</div>
+                </div>
+                
+                <h3 class="section-title mt-4">Catatan (opsional)</h3>
+                <textarea class="notes-input" id="notesInput" placeholder="Tulis apa yang ada di pikiran..."></textarea>
+                <p class="microcopy">Hari ini nggak harus maksimal</p>
+                
+                <button class="btn-primary-custom mt-3" id="saveCheckinBtn">Simpan Check-in</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View: Recommendations -->
+    <div id="recommendationsView" class="view">
+        <div class="container-app">
+            <div class="card-custom">
+                <h2 class="section-title">Rekomendasi Untukmu</h2>
+                <p class="microcopy mb-3">Berdasarkan kondisimu sekarang</p>
+                <div id="recommendationsList"></div>
+                <button class="btn-secondary-custom mt-3" id="backToCheckinBtn">Kembali ke Check-in</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View: Tasks -->
+    <div id="tasksView" class="view">
+        <div class="container-app">
+            <div class="card-custom">
+                <h2 class="section-title">Aktivitas Hari Ini</h2>
+                <p class="microcopy mb-3">Maksimal 3 task - sisanya bisa besok</p>
+                
+                <div class="task-input-group">
+                    <input type="text" class="task-input" id="taskInput" placeholder="Apa yang mau dikerjakan?" maxlength="100">
+                    <select class="energy-select" id="taskEnergySelect">
+                        <option value="low">Ringan</option>
+                        <option value="medium" selected>Sedang</option>
+                        <option value="high">Berat</option>
+                    </select>
+                </div>
+                <button class="btn-primary-custom mb-3" id="addTaskBtn">Tambah Task</button>
+                
+                <ul class="task-list" id="taskList"></ul>
+                
+                <div id="taskLimitMessage" style="display: none;">
+                    <p class="microcopy text-center">Sudah cukup untuk hari ini. Istirahat juga penting! 💚</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View: Insights -->
+    <div id="insightsView" class="view">
+        <div class="container-app">
+            <div class="card-custom">
+                <h2 class="section-title">Insight Minggu Ini</h2>
+                
+                <div class="chart-container">
+                    <div class="chart-bars" id="weeklyChart"></div>
+                </div>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--sage-green);"></div>
+                        <span>Mood</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--beige);"></div>
+                        <span>Energi</span>
+                    </div>
+                </div>
+                
+                <div id="insightCards" class="mt-4"></div>
+                
+                <div id="emptyInsights" class="empty-state" style="display: none;">
+                    <div class="empty-state-icon">📊</div>
+                    <p>Belum ada data mingguan.<br>Lakukan check-in rutin untuk melihat pola harianmu.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-view="checkin">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">Check-in</div>
+        </div>
+        <div class="nav-item" data-view="tasks">
+            <div class="nav-icon">✓</div>
+            <div class="nav-label">Aktivitas</div>
+        </div>
+        <div class="nav-item" data-view="insights">
+            <div class="nav-icon">📊</div>
+            <div class="nav-label">Insight</div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // App State
+        let currentMood = null;
+        let currentEnergy = 2;
+        let tasks = [];
+        let checkins = [];
+        let deferredPrompt;
+        
+        // Load data from localStorage
+        function loadData() {
+            const savedTasks = localStorage.getItem('rasa_tasks');
+            const savedCheckins = localStorage.getItem('rasa_checkins');
+            
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+            }
+            
+            if (savedCheckins) {
+                checkins = JSON.parse(savedCheckins);
+            }
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('rasa_tasks', JSON.stringify(tasks));
+            localStorage.setItem('rasa_checkins', JSON.stringify(checkins));
+        }
+        
+        // Initialize app
+        function init() {
+            loadData();
+            renderTasks();
+            renderInsights();
+            setupEventListeners();
+            
+            // Register service worker
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered'))
+                    .catch(err => console.log('Service Worker registration failed'));
+            }
+            
+            // PWA Install prompt
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                document.getElementById('installPrompt').classList.add('show');
+            });
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Mood selection
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMood = parseInt(this.dataset.mood);
+                });
+            });
+            
+            // Energy slider
+            const energySlider = document.getElementById('energySlider');
+            const energyDisplay = document.getElementById('energyDisplay');
+            const energyLabels = ['Rendah', 'Sedang', 'Tinggi'];
+            
+            energySlider.addEventListener('input', function() {
+                currentEnergy = parseInt(this.value);
+                energyDisplay.textContent = energyLabels[currentEnergy - 1];
+            });
+            
+            // Save check-in
+            document.getElementById('saveCheckinBtn').addEventListener('click', saveCheckin);
+            
+            // Back to check-in
+            document.getElementById('backToCheckinBtn').addEventListener('click', () => {
+                switchView('checkin');
+            });
+            
+            // Add task
+            document.getElementById('addTaskBtn').addEventListener('click', addTask);
+            document.getElementById('taskInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') addTask();
+            });
+            
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const view = this.dataset.view;
+                    switchView(view);
+                    
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Install buttons
+            document.getElementById('installBtn').addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+                    document.getElementById('installPrompt').classList.remove('show');
+                }
+            });
+            
+            document.getElementById('dismissBtn').addEventListener('click', () => {
+                document.getElementById('installPrompt').classList.remove('show');
+            });
+        }
+        
+        // Switch view
+        function switchView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            
+            if (viewName === 'checkin') {
+                document.getElementById('checkinView').classList.add('active');
+            } else if (viewName === 'tasks') {
+                document.getElementById('tasksView').classList.add('active');
+                renderTasks();
+            } else if (viewName === 'insights') {
+                document.getElementById('insightsView').classList.add('active');
+                renderInsights();
+            }
+        }
+        
+        // Save check-in
+        function saveCheckin() {
+            if (!currentMood) {
+                alert('Pilih mood dulu ya 😊');
+                return;
+            }
+            
+            const notes = document.getElementById('notesInput').value;
+            const timeOfDay = getTimeOfDay();
+            
+            const checkin = {
+                id: Date.now(),
+                mood: currentMood,
+                energy: currentEnergy,
+                notes: notes,
+                timeOfDay: timeOfDay,
+                timestamp: new Date().toISOString(),
+                date: new Date().toLocaleDateString('id-ID')
+            };
+            
+            checkins.push(checkin);
+            saveData();
+            
+            // Show recommendations
+            showRecommendations(checkin);
+        }
+        
+        // Get time of day
+        function getTimeOfDay() {
+            const hour = new Date().getHours();
+            if (hour < 12) return 'pagi';
+            if (hour < 18) return 'siang';
+            return 'malam';
+        }
+        
+        // Show recommendations
+        function showRecommendations(checkin) {
+            const recommendations = generateRecommendations(checkin);
+            const container = document.getElementById('recommendationsList');
+            container.innerHTML = '';
+            
+            recommendations.forEach(rec => {
+                const card = document.createElement('div');
+                card.className = 'recommendation-card';
+                card.innerHTML = `
+                    <h4>${rec.title}</h4>
+                    <p>${rec.description}</p>
+                `;
+                container.appendChild(card);
+            });
+            
+            document.getElementById('recommendationsView').classList.add('active');
+            document.getElementById('checkinView').classList.remove('active');
+            
+            // Reset form
+            setTimeout(() => {
+                document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById('energySlider').value = 2;
+                document.getElementById('energyDisplay').textContent = 'Sedang';
+                document.getElementById('notesInput').value = '';
+                currentMood = null;
+                currentEnergy = 2;
+            }, 500);
+        }
+        
+        // Generate recommendations
+        function generateRecommendations(checkin) {
+            const recommendations = [];
+            const { mood, energy, timeOfDay } = checkin;
+            
+            // Energy-based recommendations
+            if (energy === 1) {
+                recommendations.push({
+                    title: '💚 Istirahat dulu',
+                    description: 'Energimu lagi rendah. Rapikan 1 hal kecil di sekitarmu, atau tidur sebentar 15 menit.'
+                });
+            } else if (energy === 2) {
+                recommendations.push({
+                    title: '✨ Mulai yang ringan',
+                    description: 'Mulai dari task yang paling gampang. Momentum kecil bisa bikin hari lebih lancar.'
+                });
+            } else {
+                recommendations.push({
+                    title: '🚀 Waktunya produktif',
+                    description: 'Energimu lagi bagus! Manfaatkan untuk kerjakan 1-2 task penting hari ini.'
+                });
+            }
+            
+            // Mood-based recommendations
+            if (mood <= 2) {
+                recommendations.push({
+                    title: '🌸 Pause sejenak',
+                    description: 'Tarik napas dalam 3 kali. Boleh nggak produktif hari ini. Kamu sudah cukup baik.'
+                });
+            } else if (mood === 3) {
+                recommendations.push({
+                    title: '🎵 Buat suasana lebih nyaman',
+                    description: 'Putar musik favorit atau buat minuman yang kamu suka. Small comfort matters.'
+                });
+            }
+            
+            // Time-based recommendations
+            if (timeOfDay === 'malam' && energy === 1) {
+                recommendations.push({
+                    title: '🌙 Wind down',
+                    description: 'Saatnya istirahat. Matikan notifikasi, siapkan besok, dan tidur yang cukup.'
+                });
+            } else if (timeOfDay === 'pagi' && energy >= 2) {
+                recommendations.push({
+                    title: '☀️ Morning routine',
+                    description: 'Mulai hari dengan sarapan atau peregangan ringan. Set 1-2 prioritas untuk hari ini.'
+                });
+            }
+            
+            return recommendations;
+        }
+        
+        // Add task
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const energySelect = document.getElementById('taskEnergySelect');
+            const taskText = input.value.trim();
+            
+            if (!taskText) return;
+            
+            if (tasks.filter(t => !t.completed && !t.postponed).length >= 3) {
+                alert('Maksimal 3 task ya. Sisanya bisa besok, nggak masalah kok! 😊');
+                return;
+            }
+            
+            const task = {
+                id: Date.now(),
+                text: taskText,
+                energy: energySelect.value,
+                completed: false,
+                postponed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            tasks.push(task);
+            saveData();
+            renderTasks();
+            
+            input.value = '';
+        }
+        
+        // Render tasks
+        function renderTasks() {
+            const container = document.getElementById('taskList');
+            const activeTasks = tasks.filter(t => !t.postponed);
+            
+            container.innerHTML = '';
+            
+            if (activeTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✨</div>
+                        <p>Belum ada task hari ini.<br>Tambahkan sesuatu yang realistis.</p>
+                    </div>
+                `;
+                document.getElementById('taskLimitMessage').style.display = 'none';
+                return;
+            }
+            
+            const activeCount = activeTasks.filter(t => !t.completed).length;
+            document.getElementById('taskLimitMessage').style.display = activeCount >= 3 ? 'block' : 'none';
+            
+            activeTasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = 'task-item';
+                
+                const energyLabels = {
+                    low: 'Ringan',
+                    medium: 'Sedang',
+                    high: 'Berat'
+                };
+                
+                li.innerHTML = `
+                    <div class="task-checkbox ${task.completed ? 'checked' : ''}" data-id="${task.id}"></div>
+                    <div class="task-content">
+                        <div class="task-text ${task.completed ? 'completed' : ''}">${task.text}</div>
+                        <span class="task-energy">${energyLabels[task.energy]}</span>
+                    </div>
+                    <div class="task-actions">
+                        <button class="task-action-btn" data-action="postpone" data-id="${task.id}" title="Tunda">⏸️</button>
+                        <button class="task-action-btn" data-action="delete" data-id="${task.id}" title="Hapus">🗑️</button>
+                    </div>
+                `;
+                
+                container.appendChild(li);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.task-checkbox').forEach(cb => {
+                cb.addEventListener('click', function() {
+                    const taskId = parseInt(this.dataset.id);
+                    toggleTaskComplete(taskId);
+                });
+            });
+            
+            document.querySelectorAll('.task-action-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const taskId = parseInt(this.dataset.id);
+                    const action = this.dataset.action;
+                    
+                    if (action === 'postpone') {
+                        postponeTask(taskId);
+                    } else if (action === 'delete') {
+                        deleteTask(taskId);
+                    }
+                });
+            });
+        }
+        
+        // Toggle task complete
+        function toggleTaskComplete(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                renderTasks();
+            }
+        }
+        
+        // Postpone task
+        function postponeTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.postponed = true;
+                saveData();
+                renderTasks();
+            }
+        }
+        
+        // Delete task
+        function deleteTask(taskId) {
+            tasks = tasks.filter(t => t.id !== taskId);
+            saveData();
+            renderTasks();
+        }
+        
+        // Render insights
+        function renderInsights() {
+            const last7Days = getLast7Days();
+            const chartContainer = document.getElementById('weeklyChart');
+            const insightCards = document.getElementById('insightCards');
+            const emptyState = document.getElementById('emptyInsights');
+            
+            if (checkins.length === 0) {
+                chartContainer.innerHTML = '';
+                insightCards.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            // Render chart
+            chartContainer.innerHTML = '';
+            last7Days.forEach(day => {
+                const dayCheckins = checkins.filter(c => {
+                    const checkinDate = new Date(c.timestamp).toLocaleDateString('id-ID');
+                    return checkinDate === day.date;
+                });
+                
+                const avgMood = dayCheckins.length > 0 
+                    ? dayCheckins.reduce((sum, c) => sum + c.mood, 0) / dayCheckins.length 
+                    : 0;
+                const avgEnergy = dayCheckins.length > 0 
+                    ? dayCheckins.reduce((sum, c) => sum + c.energy, 0) / dayCheckins.length 
+                    : 0;
+                
+                const barGroup = document.createElement('div');
+                barGroup.className = 'chart-bar-group';
+                
+                const moodHeight = (avgMood / 5) * 100;
+                const energyHeight = (avgEnergy / 3) * 100;
+                
+                barGroup.innerHTML = `
+                    <div class="chart-bars-pair">
+                        <div class="chart-bar" style="height: ${moodHeight}%"></div>
+                        <div class="chart-bar energy" style="height: ${energyHeight}%"></div>
+                    </div>
+                    <div class="chart-label">${day.label}</div>
+                `;
+                
+                chartContainer.appendChild(barGroup);
+            });
+            
+            // Generate insights
+            insightCards.innerHTML = '';
+            const insights = generateInsights();
+            
+            insights.forEach(insight => {
+                const card = document.createElement('div');
+                card.className = 'insight-card';
+                card.innerHTML = `
+                    <h4>${insight.title}</h4>
+                    <p>${insight.text}</p>
+                `;
+                insightCards.appendChild(card);
+            });
+        }
+        
+        // Get last 7 days
+        function getLast7Days() {
+            const days = [];
+            const dayLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                days.push({
+                    date: date.toLocaleDateString('id-ID'),
+                    label: dayLabels[date.getDay()]
+                });
+            }
+            
+            return days;
+        }
+        
+        // Generate insights
+        function generateInsights() {
+            const insights = [];
+            const last7DaysCheckins = checkins.filter(c => {
+                const checkinDate = new Date(c.timestamp);
+                const weekAgo = new Date();
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                return checkinDate >= weekAgo;
+            });
+            
+            if (last7DaysCheckins.length === 0) return insights;
+            
+            // Average mood & energy
+            const avgMood = last7DaysCheckins.reduce((sum, c) => sum + c.mood, 0) / last7DaysCheckins.length;
+            const avgEnergy = last7DaysCheckins.reduce((sum, c) => sum + c.energy, 0) / last7DaysCheckins.length;
+            
+            if (avgMood < 2.5) {
+                insights.push({
+                    title: '💙 Mood minggu ini cukup berat',
+                    text: 'Kamu sering merasa lelah atau down minggu ini. Boleh istirahat lebih banyak, atau cerita ke orang terdekat.'
+                });
+            } else if (avgMood >= 4) {
+                insights.push({
+                    title: '✨ Minggu yang baik!',
+                    text: 'Mood-mu konsisten positif minggu ini. Keep it up, tapi jangan lupa istirahat juga ya!'
+                });
+            }
+            
+            // Energy pattern
+            const nightCheckins = last7DaysCheckins.filter(c => c.timeOfDay === 'malam');
+            const nightAvgEnergy = nightCheckins.length > 0 
+                ? nightCheckins.reduce((sum, c) => sum + c.energy, 0) / nightCheckins.length 
+                : 0;
+            
+            if (nightAvgEnergy < 1.5 && nightCheckins.length >= 3) {
+                insights.push({
+                    title: '🌙 Energi malam sering drop',
+                    text: 'Kamu sering kelelahan di malam hari. Mungkin jadwalmu terlalu padat, atau kurang istirahat di siang hari.'
+                });
+            }
+            
+            // Consistency
+            if (last7DaysCheckins.length >= 5) {
+                insights.push({
+                    title: '🎯 Konsisten check-in',
+                    text: 'Kamu rajin check-in minggu ini! Ini membantu kamu lebih aware sama kondisi diri sendiri.'
+                });
+            }
+            
+            return insights;
+        }
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
